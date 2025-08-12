@@ -47,10 +47,22 @@ public class Client {
                 out.flush();
             }
 
+            stopThread(responseThread);
         } catch (IOException e) {
             System.err.println("Client error: " + e.getMessage());
         }
+
+    }
+
+    private void stopThread(Thread thread) {
         System.out.println("Client stopped");
+        thread.interrupt();
+        try {
+            thread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Interrupted while joining response thread: " + e.getMessage());
+        }
     }
 
 }
