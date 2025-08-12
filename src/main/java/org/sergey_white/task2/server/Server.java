@@ -5,6 +5,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class Server {
 
@@ -48,11 +49,19 @@ public class Server {
             System.err.println("Error closing server socket: " + e.getMessage());
         }
         clientThreadPool.shutdown();
+        try {
+            if (!clientThreadPool.awaitTermination(10, TimeUnit.SECONDS)) {
+                clientThreadPool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            clientThreadPool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
         System.out.println("Server stopped");
     }
 
    public void start() {
-       new Thread(() -> new Server(port).startInCurrentThread()).start();
+       new Thread(this::startInCurrentThread).start();
    }
 
 }
