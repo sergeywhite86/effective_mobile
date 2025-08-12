@@ -4,17 +4,24 @@ public class Main {
     private boolean isEvenTurn = true;
     private final Object mon = new Object();
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         Main main = new Main();
-        main.printNumbersInTwoThreads(10);
+        main.printNumbersInTwoThreads(11);
+        System.out.println("All print!!!");
+
     }
 
-    void printNumbersInTwoThreads(int n) {
-        printEven(n);
-        printOdd(n);
+    private void printNumbersInTwoThreads(int n) throws InterruptedException {
+        Thread printEven = printEven(n);
+        Thread printOdd = printOdd(n);
+        printEven.start();
+        printOdd.start();
+        printEven.join();
+        printOdd.join();
+
     }
 
-    private void printEven(int n) {
+    private Thread printEven(int n) {
         Thread thread = new Thread(() -> {
             for (int i = 0; i < n; i += 2) {
                 synchronized (mon) {
@@ -33,12 +40,12 @@ public class Main {
             }
         });
         thread.setName("Thread Even print ");
-        thread.start();
+        return thread;
     }
 
-    private void printOdd(int n) {
+    private Thread printOdd(int n) {
         Thread thread = new Thread(() -> {
-            for (int i = 1; i < n; i += 2) {
+            for (int i = 1; i <= n; i += 2) {
                 synchronized (mon) {
                     while (isEvenTurn) {
                         try {
@@ -55,6 +62,6 @@ public class Main {
             }
         });
         thread.setName("Thread Odd print");
-        thread.start();
+        return thread;
     }
 }
